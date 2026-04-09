@@ -1,5 +1,6 @@
 # mcp-meta-ads
 
+[![npm version](https://img.shields.io/npm/v/@0xfabrica/mcp-meta-ads.svg)](https://www.npmjs.com/package/@0xfabrica/mcp-meta-ads)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-green.svg)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org)
@@ -7,7 +8,7 @@
 
 > Open-source MCP server for safe Meta Ads management from AI coding agents and any MCP-compatible client.
 
-[Leer en Espanol](README.es.md)
+[Leer en Español](README.es.md)
 
 ---
 
@@ -15,10 +16,24 @@
 
 - **7 MCP tools** for reading metrics, managing budgets, pausing entities, and creating campaigns.
 - **Built-in `doctor` command** for offline account health checks.
-- **Safety first** -- every created object is forced to `PAUSED`. Credentials never leak to LLM output.
-- **Works with any MCP client** -- Claude Code, Cursor, Windsurf, Cline, or your own agent.
+- **Safety first** — every created object is forced to `PAUSED`. Credentials never leak to LLM output.
+- **Works with any MCP client** — Claude Code, Cursor, Windsurf, Cline, or your own agent.
 
-## Quick start
+## Installation
+
+### Option A: npm (recommended)
+
+```bash
+npm install -g @0xfabrica/mcp-meta-ads
+```
+
+Or run directly with npx:
+
+```bash
+npx @0xfabrica/mcp-meta-ads
+```
+
+### Option B: From source
 
 ```bash
 git clone https://github.com/0xfabrica/mcp-meta-ads.git
@@ -28,21 +43,43 @@ npm install
 npm run build
 ```
 
-### Register in Claude Code
+## Setup with MCP clients
+
+### Claude Code
 
 ```bash
-claude mcp add --transport stdio mcp-meta-ads -- node dist/index.js
+claude mcp add --transport stdio mcp-meta-ads -- npx @0xfabrica/mcp-meta-ads
 ```
 
-### Register in any MCP client
+### Claude Desktop
+
+Add to your `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "mcp-meta-ads": {
+      "command": "npx",
+      "args": ["@0xfabrica/mcp-meta-ads"],
+      "env": {
+        "META_APP_ID": "your_app_id",
+        "META_APP_SECRET": "your_app_secret",
+        "META_ACCESS_TOKEN": "your_access_token",
+        "META_AD_ACCOUNT_ID": "your_ad_account_id"
+      }
+    }
+  }
+}
+```
+
+### Cursor / Windsurf / Cline
 
 ```json
 {
   "name": "mcp-meta-ads",
   "transport": "stdio",
-  "command": "node",
-  "args": ["dist/index.js"],
-  "cwd": "/absolute/path/to/mcp-meta-ads"
+  "command": "npx",
+  "args": ["@0xfabrica/mcp-meta-ads"]
 }
 ```
 

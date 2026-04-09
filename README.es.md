@@ -1,5 +1,6 @@
 # mcp-meta-ads
 
+[![npm version](https://img.shields.io/npm/v/@0xfabrica/mcp-meta-ads.svg)](https://www.npmjs.com/package/@0xfabrica/mcp-meta-ads)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-green.svg)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue.svg)](https://www.typescriptlang.org)
@@ -11,14 +12,28 @@
 
 ---
 
-## Caracteristicas
+## Características
 
-- **7 herramientas MCP** para leer metricas, gestionar presupuestos, pausar entidades y crear campanas.
+- **7 herramientas MCP** para leer métricas, gestionar presupuestos, pausar entidades y crear campañas.
 - **Comando `doctor` integrado** para revisar la salud de la cuenta sin abrir el agente.
-- **Seguridad ante todo** -- todo lo creado se fuerza a `PAUSED`. Las credenciales nunca llegan al LLM.
-- **Compatible con cualquier cliente MCP** -- Claude Code, Cursor, Windsurf, Cline, o tu propio agente.
+- **Seguridad ante todo** — todo lo creado se fuerza a `PAUSED`. Las credenciales nunca llegan al LLM.
+- **Compatible con cualquier cliente MCP** — Claude Code, Cursor, Windsurf, Cline, o tu propio agente.
 
-## Inicio rapido
+## Instalación
+
+### Opción A: npm (recomendado)
+
+```bash
+npm install -g @0xfabrica/mcp-meta-ads
+```
+
+O ejecutar directamente con npx:
+
+```bash
+npx @0xfabrica/mcp-meta-ads
+```
+
+### Opción B: Desde el código fuente
 
 ```bash
 git clone https://github.com/0xfabrica/mcp-meta-ads.git
@@ -28,21 +43,43 @@ npm install
 npm run build
 ```
 
-### Registrar en Claude Code
+## Configuración con clientes MCP
+
+### Claude Code
 
 ```bash
-claude mcp add --transport stdio mcp-meta-ads -- node dist/index.js
+claude mcp add --transport stdio mcp-meta-ads -- npx @0xfabrica/mcp-meta-ads
 ```
 
-### Registrar en cualquier cliente MCP
+### Claude Desktop
+
+Añade a tu `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "mcp-meta-ads": {
+      "command": "npx",
+      "args": ["@0xfabrica/mcp-meta-ads"],
+      "env": {
+        "META_APP_ID": "tu_app_id",
+        "META_APP_SECRET": "tu_app_secret",
+        "META_ACCESS_TOKEN": "tu_access_token",
+        "META_AD_ACCOUNT_ID": "tu_ad_account_id"
+      }
+    }
+  }
+}
+```
+
+### Cursor / Windsurf / Cline
 
 ```json
 {
   "name": "mcp-meta-ads",
   "transport": "stdio",
-  "command": "node",
-  "args": ["dist/index.js"],
-  "cwd": "/ruta/absoluta/a/mcp-meta-ads"
+  "command": "npx",
+  "args": ["@0xfabrica/mcp-meta-ads"]
 }
 ```
 
@@ -50,25 +87,25 @@ claude mcp add --transport stdio mcp-meta-ads -- node dist/index.js
 
 Crea un archivo `.env` en la raiz del proyecto (ver [`.env.example`](.env.example)):
 
-| Variable | Descripcion |
+| Variable | Descripción |
 |----------|-------------|
 | `META_APP_ID` | ID de tu app de Meta |
 | `META_APP_SECRET` | Secreto de tu app de Meta |
-| `META_ACCESS_TOKEN` | Token de acceso de larga duracion con permisos `ads_read` y `ads_management` |
-| `META_AD_ACCOUNT_ID` | ID numerico de la cuenta publicitaria (con o sin prefijo `act_`) |
-| `META_API_VERSION` | Version de Graph API (por defecto: `v25.0`) |
+| `META_ACCESS_TOKEN` | Token de acceso de larga duración con permisos `ads_read` y `ads_management` |
+| `META_AD_ACCOUNT_ID` | ID numérico de la cuenta publicitaria (con o sin prefijo `act_`) |
+| `META_API_VERSION` | Versión de Graph API (por defecto: `v25.0`) |
 
 ## Herramientas MCP
 
-| Herramienta | Descripcion | Escribe? |
+| Herramienta | Descripción | Escribe? |
 |-------------|-------------|----------|
 | `get_account_insights` | Gasto, CPA, CPC, CTR, ROAS a nivel de cuenta en un rango de fechas | No |
-| `list_active_campaigns` | Campanas activas con metricas de ad sets (ultimos 7 dias) | No |
-| `get_campaign_performance` | Analisis profundo de una campana con metricas de ad sets y ads | No |
-| `get_entity_insights` | Inspeccionar cualquier campana, ad set o ad por ID | No |
-| `pause_underperforming_entity` | Pausar una campana, ad set o ad | Si |
-| `update_budget` | Actualizar presupuesto diario de una campana o ad set | Si |
-| `create_campaign` | Crear estructura completa campana > ad set > ad (siempre `PAUSED`) | Si |
+| `list_active_campaigns` | Campañas activas con métricas de ad sets (últimos 7 días) | No |
+| `get_campaign_performance` | Análisis profundo de una campaña con métricas de ad sets y ads | No |
+| `get_entity_insights` | Inspeccionar cualquier campaña, ad set o ad por ID | No |
+| `pause_underperforming_entity` | Pausar una campaña, ad set o ad | Sí |
+| `update_budget` | Actualizar presupuesto diario de una campaña o ad set | Sí |
+| `create_campaign` | Crear estructura completa campaña > ad set > ad (siempre `PAUSED`) | Sí |
 
 ### `get_account_insights`
 
@@ -82,31 +119,31 @@ Devuelve gasto, CPA, CPC, CTR, ROAS, impresiones, clics y arrays de acciones.
 ### `list_active_campaigns`
 
 ```
-limit: 25   # opcional, maximo 100
+limit: 25   # opcional, máximo 100
 ```
 
-Devuelve campanas activas con sus ad sets y metricas de los ultimos 7 dias.
+Devuelve campañas activas con sus ad sets y métricas de los últimos 7 días.
 
 ### `get_campaign_performance`
 
 ```
 campaign_id: "123456789"
-days: 7              # opcional, maximo 90
+days: 7              # opcional, máximo 90
 include_ads: true    # opcional
 ad_limit: 25         # opcional, maximo 100
 ```
 
-Devuelve desglose de rendimiento a nivel campana, ad set y opcionalmente ad.
+Devuelve desglose de rendimiento a nivel campaña, ad set y opcionalmente ad.
 
 ### `get_entity_insights`
 
 ```
 entity_id: "123456789"
 entity_type: "adset"   # opcional: campaign, adset, ad
-days: 7                # opcional, maximo 90
+days: 7                # opcional, máximo 90
 ```
 
-Devuelve metadatos y metricas de cualquier entidad. Detecta el tipo automaticamente si no se especifica.
+Devuelve metadatos y métricas de cualquier entidad. Detecta el tipo automáticamente si no se especifica.
 
 ### `pause_underperforming_entity`
 
@@ -130,7 +167,7 @@ El presupuesto se expresa en unidades mayores de la moneda. El servidor conviert
 ### `create_campaign`
 
 ```
-campaign_name: "Mi Campana"
+campaign_name: "Mi Campaña"
 adset_name: "Mi Ad Set"
 ad_name: "Mi Anuncio"
 daily_budget: 20.00
@@ -150,17 +187,17 @@ age_min: 25
 age_max: 55
 ```
 
-Todo se crea en estado `PAUSED`. Nada se publica sin activacion manual.
+Todo se crea en estado `PAUSED`. Nada se publica sin activación manual.
 
 ## Comando doctor
 
-Ejecuta una revision de salud de solo lectura sin iniciar el servidor MCP:
+Ejecuta una revisión de salud de solo lectura sin iniciar el servidor MCP:
 
 ```bash
 npm run doctor
 ```
 
-Devuelve info de la cuenta, metricas de los ultimos 7 dias y una muestra de campanas activas.
+Devuelve info de la cuenta, métricas de los últimos 7 días y una muestra de campañas activas.
 
 ## Desarrollo
 
@@ -175,20 +212,20 @@ npm test           # tests offline
 ```
 src/
   index.ts          # Punto de entrada, servidor MCP + comando doctor
-  config.ts         # Validacion de .env con Zod
+  config.ts         # Validación de .env con Zod
   meta-api.ts       # Cliente de Meta Graph API
-  tools.ts          # Registro de herramientas MCP + validacion de entradas
+  tools.ts          # Registro de herramientas MCP + validación de entradas
   diagnostics.ts    # Reporte de salud de solo lectura
-  logger.ts         # Redaccion de secretos en logs
+  logger.ts         # Redacción de secretos en logs
 ```
 
 ## Seguridad
 
-- Credenciales cargadas exclusivamente desde `.env` -- nunca hardcodeadas.
+- Credenciales cargadas exclusivamente desde `.env` — nunca hardcodeadas.
 - Tokens, secretos y proofs se redactan en toda la salida de logs.
 - Los mensajes de error al LLM son claros pero nunca exponen trazas o estado interno.
-- `appSecretProof` se calcula via HMAC-SHA256 en cada peticion a la API.
-- Toda creacion de campanas se fuerza a `PAUSED` -- nada se activa por defecto.
+- `appSecretProof` se calcula vía HMAC-SHA256 en cada petición a la API.
+- Toda creación de campañas se fuerza a `PAUSED` — nada se activa por defecto.
 
 ## Contribuir
 
