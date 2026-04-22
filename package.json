@@ -1,6 +1,6 @@
 {
   "name": "@0xfabrica/mcp-meta-ads",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Open-source MCP server for Meta Ads management — read insights, create campaigns, update budgets, and pause ads via any MCP-compatible AI client.",
   "license": "MIT",
   "type": "module",
