@@ -762,6 +762,15 @@ export class MetaApiClient {
     ageMax: number;
     objective: string;
   }): Promise<CreatedCampaignTree> {
+    const usesSalesObjective = input.objective === "OUTCOME_SALES" && Boolean(input.pixelId);
+    const optimizationGoal = usesSalesObjective ? "OFFSITE_CONVERSIONS" : "LINK_CLICKS";
+    const promotedObject = input.pixelId
+      ? {
+          pixel_id: input.pixelId,
+          custom_event_type: usesSalesObjective ? "PURCHASE" : "PAGE_VIEW"
+        }
+      : undefined;
+
     // Safety invariant: every object created by this tool must remain paused by default.
     const campaign = await this.request<{ id: string; name?: string; status?: string }>({
       method: "POST",
@@ -770,7 +779,8 @@ export class MetaApiClient {
         name: input.campaignName,
         objective: input.objective,
         status: "PAUSED",
-        special_ad_categories: JSON.stringify([])
+        special_ad_categories: JSON.stringify([]),
+        is_adset_budget_sharing_enabled: false
       }
     });
 
@@ -783,14 +793,10 @@ export class MetaApiClient {
         status: "PAUSED",
         daily_budget: toBudgetMinorUnits(input.dailyBudget),
         billing_event: "IMPRESSIONS",
-        optimization_goal: "LINK_CLICKS",
+        bid_strategy: "LOWEST_COST_WITHOUT_CAP",
+        optimization_goal: optimizationGoal,
         destination_type: "WEBSITE",
-        promoted_object: input.pixelId
-          ? JSON.stringify({
-              pixel_id: input.pixelId,
-              custom_event_type: "PAGE_VIEW"
-            })
-          : undefined,
+        promoted_object: promotedObject ? JSON.stringify(promotedObject) : undefined,
         targeting: JSON.stringify({
           geo_locations: {
             countries: input.countries
@@ -799,35 +805,39 @@ export class MetaApiClient {
           age_max: input.ageMax,
           publisher_platforms: ["facebook", "instagram"],
           facebook_positions: ["feed", "story"],
-          instagram_positions: ["stream", "story"]
+          instagram_positions: ["stream", "story"],
+          targeting_automation: {
+            advantage_audience: 0
+          }
         })
       }
     });
+
+    const objectStorySpec = {
+      page_id: input.pageId,
+      ...(input.instagramActorId ? { instagram_user_id: input.instagramActorId } : {}),
+      link_data: {
+        link: input.destinationUrl,
+        message: input.primaryText,
+        picture: input.imageUrl,
+        name: input.headline,
+        description: input.description,
+        call_to_action: {
+          type: input.callToActionType ?? "LEARN_MORE",
+          value: {
+            link: input.destinationUrl
+          }
+        }
+      }
+    };
 
     const creative = await this.request<{ id: string; name?: string; status?: string }>({
       method: "POST",
       path: `/act_${this.config.adAccountId}/adcreatives`,
       params: {
         name: `${input.campaignName} creative`,
-        object_story_spec: JSON.stringify({
-          page_id: input.pageId,
-          instagram_actor_id: input.instagramActorId,
-          link_data: {
-            link: input.destinationUrl,
-            message: input.primaryText,
-            image_url: input.imageUrl,
-            name: input.headline,
-            description: input.description,
-            link_caption: new URL(input.destinationUrl).hostname,
-            url_tags: input.urlTags,
-            call_to_action: {
-              type: input.callToActionType ?? "LEARN_MORE",
-              value: {
-                link: input.destinationUrl
-              }
-            }
-          }
-        }),
+        object_story_spec: JSON.stringify(objectStorySpec),
+        url_tags: input.urlTags,
         degrees_of_freedom_spec: JSON.stringify({
           creative_features_spec: {
             standard_enhancements: {
