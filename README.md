@@ -95,6 +95,23 @@ Create a `.env` file in the project root (see [`.env.example`](.env.example)):
 | `META_AD_ACCOUNT_ID` | Numeric ad account ID (with or without `act_` prefix) |
 | `META_API_VERSION` | Graph API version (default: `v25.0`) |
 
+## API compatibility notes
+
+Meta's current Marketing API requires a few fields that older integrations could omit. This server now sends them by default when creating campaigns and ad sets:
+
+- `is_adset_budget_sharing_enabled=false` on campaign creation when not using campaign budget sharing
+- `bid_strategy=LOWEST_COST_WITHOUT_CAP` on ad set creation
+- `targeting.targeting_automation.advantage_audience=0` on ad set targeting
+
+For `OUTCOME_SALES`, the server also switches the ad set to sales-compatible delivery settings:
+
+- `optimization_goal=OFFSITE_CONVERSIONS`
+- `promoted_object.custom_event_type=PURCHASE` when `pixel_id` is provided
+
+For link creatives, the server uses `object_story_spec.link_data.picture` instead of deprecated/unsupported fields such as `image_url` or `link_caption`.
+
+If `instagram_actor_id` is provided, it is sent as `instagram_user_id` in the creative payload. Your ad account must have access to that Instagram account or Meta will reject the creative with a permissions error.
+
 ## MCP tools
 
 | Tool | Description | Writes? |
@@ -188,6 +205,12 @@ age_max: 55
 ```
 
 Every object is created in `PAUSED` state. Nothing goes live without manual activation.
+
+Additional behavior:
+
+- `instagram_actor_id` is optional. Omit it if the ad account does not have Instagram permissions and create a Facebook-only creative first.
+- `url_tags` are sent at the creative level.
+- `age_max` can be constrained by Meta when Advantage+ audience rules apply.
 
 ## Doctor command
 

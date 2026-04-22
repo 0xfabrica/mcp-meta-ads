@@ -89,12 +89,74 @@ test("createCampaign keeps every created object paused", async () => {
     assert.equal(result.ad.status, "PAUSED");
 
     assert.equal(calls.length, 4);
+    const campaignBody = asStringBody(calls[0]?.init);
+    const adsetBody = asStringBody(calls[1]?.init);
+    const creativeBody = asStringBody(calls[2]?.init);
+
+    assert.match(campaignBody, /is_adset_budget_sharing_enabled=false/);
+    assert.match(adsetBody, /bid_strategy=LOWEST_COST_WITHOUT_CAP/);
+    assert.match(adsetBody, /optimization_goal=LINK_CLICKS/);
+    assert.match(adsetBody, /advantage_audience/);
+    assert.match(creativeBody, /picture/);
+
     for (const call of calls) {
       const body = asStringBody(call.init);
       if (call.url.includes("/campaigns") || call.url.includes("/adsets") || call.url.includes("/ads")) {
         assert.match(body, /status=PAUSED/);
       }
     }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("createCampaign uses sales-compatible ad set fields when objective is OUTCOME_SALES", async () => {
+  const calls: FetchCall[] = [];
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+    calls.push({ url: String(url), init });
+    const pathname = new URL(String(url)).pathname;
+
+    if (pathname.endsWith("/campaigns")) {
+      return jsonResponse({ id: "camp_sales", name: "Campaign", status: "PAUSED" });
+    }
+    if (pathname.endsWith("/adsets")) {
+      return jsonResponse({ id: "adset_sales", name: "Ad Set", status: "PAUSED" });
+    }
+    if (pathname.endsWith("/adcreatives")) {
+      return jsonResponse({ id: "creative_sales", name: "Creative", status: "PAUSED" });
+    }
+    if (pathname.endsWith("/ads")) {
+      return jsonResponse({ id: "ad_sales", name: "Ad", status: "PAUSED" });
+    }
+
+    throw new Error(`Unexpected request: ${pathname}`);
+  }) as typeof globalThis.fetch;
+
+  try {
+    const client = new MetaApiClient(baseConfig as never);
+    await client.createCampaign({
+      campaignName: "Sales campaign",
+      adsetName: "Sales ad set",
+      adName: "Sales ad",
+      dailyBudget: 15,
+      destinationUrl: "https://example.com/product",
+      pageId: "123",
+      imageUrl: "https://example.com/image.jpg",
+      primaryText: "Primary text",
+      headline: "Headline",
+      countries: ["ES"],
+      ageMin: 25,
+      ageMax: 60,
+      objective: "OUTCOME_SALES",
+      pixelId: "pixel_123"
+    });
+
+    const adsetBody = asStringBody(calls[1]?.init);
+
+    assert.match(adsetBody, /optimization_goal=OFFSITE_CONVERSIONS/);
+    assert.match(adsetBody, /custom_event_type%22%3A%22PURCHASE%22/);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -95,6 +95,23 @@ Crea un archivo `.env` en la raiz del proyecto (ver [`.env.example`](.env.exampl
 | `META_AD_ACCOUNT_ID` | ID numérico de la cuenta publicitaria (con o sin prefijo `act_`) |
 | `META_API_VERSION` | Versión de Graph API (por defecto: `v25.0`) |
 
+## Notas de compatibilidad con la API
+
+La Marketing API actual de Meta exige algunos campos que integraciones más antiguas podían omitir. Este servidor ahora los envía por defecto al crear campañas y ad sets:
+
+- `is_adset_budget_sharing_enabled=false` al crear la campaña cuando no usas reparto de presupuesto entre ad sets
+- `bid_strategy=LOWEST_COST_WITHOUT_CAP` al crear el ad set
+- `targeting.targeting_automation.advantage_audience=0` en la segmentación del ad set
+
+Para `OUTCOME_SALES`, el servidor también cambia a una configuración compatible con ventas:
+
+- `optimization_goal=OFFSITE_CONVERSIONS`
+- `promoted_object.custom_event_type=PURCHASE` cuando se proporciona `pixel_id`
+
+Para creatives de enlace, el servidor usa `object_story_spec.link_data.picture` en lugar de campos obsoletos o no compatibles como `image_url` o `link_caption`.
+
+Si proporcionas `instagram_actor_id`, se envía como `instagram_user_id` en el payload de la creative. La cuenta publicitaria debe tener acceso a esa cuenta de Instagram o Meta rechazará la creative por permisos.
+
 ## Herramientas MCP
 
 | Herramienta | Descripción | Escribe? |
@@ -188,6 +205,12 @@ age_max: 55
 ```
 
 Todo se crea en estado `PAUSED`. Nada se publica sin activación manual.
+
+Comportamiento adicional:
+
+- `instagram_actor_id` es opcional. Si la cuenta publicitaria no tiene permisos sobre Instagram, puedes omitirlo y crear primero una creative solo para Facebook.
+- `url_tags` se envía a nivel de creative.
+- `age_max` puede quedar limitado por Meta cuando aplican las reglas de Advantage+ audience.
 
 ## Comando doctor
 
